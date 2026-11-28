@@ -122,7 +122,7 @@ export function shelfTitle(b: Pick<ShelfBottle, 'producer' | 'wine' | 'vintage'>
   return [b.producer, b.wine, b.vintage].filter(Boolean).join(' ');
 }
 
-const RATING_WORD = { loved: 'Loved', liked: 'Liked', wouldnt: 'Would not buy again' } as const;
+const RATING_WORD = { wow: 'Wow (a standout)', loved: 'Loved', liked: 'Liked', wouldnt: 'Would not buy again' } as const;
 
 /** What Claude needs to know about you: your taste in words, and your rated wines with your notes. */
 export function shelfContext(wines: Wine[], taste: TasteProfile | undefined): string {

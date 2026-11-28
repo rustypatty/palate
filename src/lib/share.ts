@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Wine, WineStyle } from '../types';
 import { SUPABASE_KEY, SUPABASE_URL } from './supabaseConfig';
 
@@ -53,7 +54,7 @@ export interface SharedList {
 
 /** The wines you'd share: the ones you loved, most recently rated first. */
 export function lovedToShare(wines: Wine[]): Wine[] {
-  return wines.filter((w) => w.rating === 'loved' && !w.list && (w.producer || w.name)).sort((a, b) => b.updatedAt - a.updatedAt);
+  return wines.filter((w) => isLoved(w.rating) && !w.list && (w.producer || w.name)).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 /** One wine as a friend sees it. `photo` is the shareable photo address, worked out by the caller. */

@@ -1,4 +1,4 @@
-export type Rating = 'loved' | 'liked' | 'wouldnt';
+export type Rating = 'wow' | 'loved' | 'liked' | 'wouldnt';
 
 export type WineStyle =
   | 'red'

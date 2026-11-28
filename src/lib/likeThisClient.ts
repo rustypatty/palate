@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import Anthropic from '@anthropic-ai/sdk';
 import { claudeClient } from './claude';
 import { z } from 'zod';
@@ -89,7 +90,7 @@ function describe(w: Wine): string {
     w.grapes.length ? `grapes: ${w.grapes.join(', ')}` : '',
     w.style ?? '',
     w.price !== null ? `about $${w.price}` : '',
-    w.rating === 'loved' ? 'I loved it' : w.rating === 'liked' ? 'I liked it' : '',
+    isLoved(w.rating) ? 'I loved it' : w.rating === 'liked' ? 'I liked it' : '',
     w.notes ? `my notes: ${w.notes.slice(0, 300)}` : '',
   ]
     .filter(Boolean)

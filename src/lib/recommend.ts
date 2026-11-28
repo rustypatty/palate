@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Wine, WineStyle } from '../types';
 import { factsFromText } from './appellations';
 import { isSameWine, mentioned, wineFacts, WEIGHT, type Advice, type makeAdvisor, type Signal } from './insights';
@@ -13,7 +14,7 @@ function countsShort(s: Signal): string {
 /** One honest line on why a bottle suits you, from the same evidence as the verdict. */
 export function reasonFor(advice: Advice): string {
   const rated = advice.exact.find((w) => w.rating);
-  if (rated?.rating === 'loved') return 'You loved this one';
+  if (isLoved(rated?.rating)) return 'You loved this one';
   if (rated?.rating === 'liked') return 'You liked this one';
   if (rated?.rating === 'wouldnt') return 'You said you wouldn’t buy it again';
   // A grape only implied by the appellation says less than the place itself.
@@ -35,7 +36,7 @@ export function reasonFor(advice: Advice): string {
 
 /** Loved, none at home: worth buying again. */
 export function buyAgain(collection: Wine[]): Wine[] {
-  return collection.filter((w) => w.rating === 'loved' && w.owned === 0).sort((a, b) => b.updatedAt - a.updatedAt);
+  return collection.filter((w) => isLoved(w.rating) && w.owned === 0).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 const SIX_MONTHS = 182 * 24 * 3600 * 1000;
@@ -70,7 +71,7 @@ export function moreLikeThis(target: Wine, pool: Wine[], n = 8): Wine[] {
     .filter((w) => w.id !== target.id)
     .map((w) => ({ w, s: similarity(target, w) }))
     .filter((x) => x.s >= 2)
-    .sort((a, b) => b.s - a.s || (b.w.rating === 'loved' ? 1 : 0) - (a.w.rating === 'loved' ? 1 : 0))
+    .sort((a, b) => b.s - a.s || (isLoved(b.w.rating) ? 1 : 0) - (isLoved(a.w.rating) ? 1 : 0))
     .slice(0, n)
     .map((x) => x.w);
 }
@@ -114,7 +115,7 @@ export function scoreCandidate<C extends Candidate>(advisor: Advisor, item: C, o
   let rank: number;
   if (rated) {
     if (rated.rating === 'wouldnt') return null;
-    rank = rated.rating === 'loved' ? 2 : 1.4;
+    rank = rated.rating === 'wow' ? 2.3 : isLoved(rated.rating) ? 2 : 1.4;
   } else {
     if (verdict.score === null || verdict.level === 'skip' || verdict.score < 0.25) return null;
     // Style or country alone isn't a reason to recommend a bottle.

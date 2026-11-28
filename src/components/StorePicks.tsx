@@ -1,3 +1,4 @@
+import { isLoved } from '../lib/constants';
 import { ArrowUpRight, RefreshCw, Sparkles, Store as StoreIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -235,7 +236,7 @@ export function StorePicksPanel() {
         const req = {
           store,
           taste: taste?.summary ?? [],
-          loved: rated.filter((w) => w.rating === 'loved').map(label),
+          loved: rated.filter((w) => isLoved(w.rating)).map(label),
           liked: rated.filter((w) => w.rating === 'liked').map(label),
           disliked: rated.filter((w) => w.rating === 'wouldnt').map(label),
           // Your collection first (tried or at home), then saved and dismissed; a long list costs little.

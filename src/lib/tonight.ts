@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Wine } from '../types';
 import { currentWindow, windowStatus } from './drinkWindow';
 import { producerAndName } from './format';
@@ -159,7 +160,7 @@ export function reasonFor(w: Wine, dish: Dish, now = new Date()): string {
   const when = d && !Number.isNaN(d.getTime()) ? (d.getFullYear() === now.getFullYear() ? ` in ${MONTHS[d.getMonth()]}` : ` in ${d.getFullYear()}`) : '';
   // Never two "and"s in one sentence.
   const tail = (verb: string) => (opening.includes(', and ') ? `${opening}. You ${verb} it${when}.` : `${opening}, and you ${verb} it${when}.`);
-  if (w.rating === 'loved') return tail('loved');
+  if (isLoved(w.rating)) return tail('loved');
   if (w.rating === 'liked') return dish === 'glass' && fit > 0 ? `An easy one you liked. Save the good stuff.` : tail('liked');
   return `${opening}.`;
 }
@@ -186,7 +187,7 @@ export function rankTonight(wines: Wine[], dish: Dish, now = new Date()): Tonigh
   const mid = median(wines.filter((w) => !w.list && w.price !== null).map((w) => w.price!));
   const scored = candidates.map((w) => {
     const { fit } = dishFit(w, dish);
-    const bonus = w.rating === 'loved' ? 2 : w.rating === 'liked' ? 1 : 0;
+    const bonus = w.rating === 'wow' ? 2.5 : isLoved(w.rating) ? 2 : w.rating === 'liked' ? 1 : 0;
     // Just a glass: keep the good bottles for later.
     const penalty = mid !== null && w.price !== null && w.price > mid ? (dish === 'glass' ? 1.5 : 0.5) : 0;
     const best = bestYears(w, now);
@@ -198,7 +199,7 @@ export function rankTonight(wines: Wine[], dish: Dish, now = new Date()): Tonigh
 /** "Another": the next one down, back to the first after the last. */
 export const nextIndex = (i: number, n: number) => (n ? (i + 1) % n : 0);
 
-const RATING_RANK = { loved: 2, liked: 1, wouldnt: -1 } as const;
+const RATING_RANK = { wow: 3, loved: 2, liked: 1, wouldnt: -1 } as const;
 const rank = (w: Wine) => (w.rating ? RATING_RANK[w.rating] : 0);
 const DISH_NOUN: Record<Dish, string> = {
   pasta: 'a long Sunday lunch',

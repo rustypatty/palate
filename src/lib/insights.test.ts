@@ -93,3 +93,12 @@ describe('advise', () => {
     expect(describeCounts({ loved: 2, liked: 0, wouldnt: 1, untasted: 0 })).toBe('2 loved · 1 wouldn’t buy again');
   });
 });
+
+describe('the Wow tier', () => {
+  it('counts as loved and is never read as a pass', async () => {
+    const { countRatings, verdictFor } = await import('./insights');
+    const w = wine({ producer: 'Voerzio', name: 'Barolo Cerequio', rating: 'wow' });
+    expect(countRatings([w]).loved).toBe(1);
+    expect(verdictFor([w], []).level).toBe('strong');
+  });
+});

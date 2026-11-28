@@ -1,3 +1,4 @@
+import { isLoved } from '../lib/constants';
 import { Barcode, Bookmark, Camera, Heart, Plus, Search, Tag, Type, Wine as WineGlass, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -216,7 +217,7 @@ export function InStorePage() {
   const wanted = useMemo(() => (q.trim() ? lists?.want.find((w) => matchesWant(w, q)) : undefined), [lists, q]);
 
   const safeBets = useMemo(
-    () => (wines ?? []).filter((w) => w.rating === 'loved').sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8),
+    () => (wines ?? []).filter((w) => isLoved(w.rating)).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8),
     [wines],
   );
 

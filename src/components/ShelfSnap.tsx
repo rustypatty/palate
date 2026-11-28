@@ -454,7 +454,7 @@ function ShelfCard({
   const [boughtId, setBoughtId] = useState<string | null>(null);
   const call = CALL_LABEL[b.price_call];
   const ratedText = rated?.rating
-    ? `${rated.rating === 'loved' ? 'You loved' : rated.rating === 'liked' ? 'You liked' : 'You wouldn’t buy again'} ${rated.vintage ? `the ${rated.vintage}` : 'this'}`
+    ? `${rated.rating === 'wow' || rated.rating === 'loved' ? 'You loved' : rated.rating === 'liked' ? 'You liked' : 'You wouldn’t buy again'} ${rated.vintage ? `the ${rated.vintage}` : 'this'}`
     : '';
 
   if (done === 'passed') {

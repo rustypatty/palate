@@ -6,7 +6,7 @@ import { existingFor, runImport } from '../lib/profileImport';
 import { useToast } from './Toast';
 
 const KIND_LABEL = { rated: 'Rated', owned: 'Bought', want: 'Want to try' } as const;
-const RATING_LABEL = { loved: 'Loved', liked: 'Liked', wouldnt: 'Wouldn’t buy again' } as const;
+const RATING_LABEL = { wow: 'Wow', loved: 'Loved', liked: 'Liked', wouldnt: 'Wouldn’t buy again' } as const;
 
 export function useProfile(): PalateProfile | null {
   return useSyncExternalStore(subscribeProfile, loadProfile);

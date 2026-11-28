@@ -1,3 +1,4 @@
+import { isLoved } from '../lib/constants';
 import { ChevronRight, Download, EyeOff, Stamp, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -251,7 +252,7 @@ export function ProfilePage() {
   const taste = useMemo(() => (wines ? buildTaste(wines) : null), [wines]);
   const stats = useMemo(() => {
     const all = wines ?? [];
-    const loved = all.filter((w) => w.rating === 'loved');
+    const loved = all.filter((w) => isLoved(w.rating));
     return {
       total: all.length,
       loved: loved.length,

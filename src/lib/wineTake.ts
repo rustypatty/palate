@@ -10,7 +10,7 @@ import { buildTaste } from './taste';
  * reopening the page is free.
  */
 
-const RATING_SAID = { loved: 'I loved it', liked: 'I liked it', wouldnt: 'I would not buy it again' } as const;
+const RATING_SAID = { wow: 'It was a standout, one of my favourites', loved: 'I loved it', liked: 'I liked it', wouldnt: 'I would not buy it again' } as const;
 
 /** What you've said or done with this wine, in a line for Claude. */
 export function mineLine(w: Wine): string {

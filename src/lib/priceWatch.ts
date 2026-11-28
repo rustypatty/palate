@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { PricePoint, Wine } from '../types';
 
 /**
@@ -14,7 +15,7 @@ const DAY_MS = 24 * 3600 * 1000;
 const KEEP_POINTS = 60;
 
 /** The bell is for Loved wines and Want to try bottles. */
-export const canWatch = (w: Wine) => w.list === 'want' || (!w.list && w.rating === 'loved');
+export const canWatch = (w: Wine) => w.list === 'want' || (!w.list && isLoved(w.rating));
 /** Watched unless you switched it off. */
 export const isWatched = (w: Wine) => canWatch(w) && !w.watchOff;
 export const watchedWines = (wines: Wine[]) => wines.filter(isWatched);

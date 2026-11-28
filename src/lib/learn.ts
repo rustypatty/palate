@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import { db, updateWine, type PalateDB } from '../db';
 import type { Wine, WineLesson } from '../types';
 import { canonicalGrape, findAppellation } from './appellations';
@@ -75,7 +76,7 @@ export function lessonRequest(wine: Wine, wines: Wine[]): LessonRequest {
     country: wine.country,
     style: wine.style ?? '',
     grapes: wine.grapes,
-    related: cellarLinks(wine, wines).flatMap((l) => l.wines.map((w) => `${producerAndName(w)}${w.rating === 'loved' ? ' (I loved it)' : w.rating === 'liked' ? ' (I liked it)' : ''}`)),
+    related: cellarLinks(wine, wines).flatMap((l) => l.wines.map((w) => `${producerAndName(w)}${isLoved(w.rating) ? ' (I loved it)' : w.rating === 'liked' ? ' (I liked it)' : ''}`)),
   };
 }
 

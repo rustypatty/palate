@@ -54,7 +54,7 @@ export function isSameBottle(a: Wine, b: Wine): boolean {
   return Boolean(pa) && pa === photoKey(b);
 }
 
-const RATING_ORDER: (Rating | null)[] = [null, 'wouldnt', 'liked', 'loved'];
+const RATING_ORDER: (Rating | null)[] = [null, 'wouldnt', 'liked', 'loved', 'wow'];
 
 /** How much you've put into a record: the one to keep. */
 function weight(w: Wine): number {

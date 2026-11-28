@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Wine, WineStyle } from '../types';
 import { currentWindow, windowStatus } from './drinkWindow';
 import { wineFacts } from './insights';
@@ -159,7 +160,7 @@ const weekLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', d
 
 function rateRow(key: string, label: string, ws: Wine[]): RateRow {
   const rated = ws.filter((w) => w.rating !== null);
-  const loved = rated.filter((w) => w.rating === 'loved').length;
+  const loved = rated.filter((w) => isLoved(w.rating)).length;
   return { key, label, wines: ws.length, rated: rated.length, loved, rate: rated.length ? loved / rated.length : 0 };
 }
 
@@ -237,7 +238,7 @@ export function buildDashboard(collection: Wine[], filter: DashboardFilter = EMP
 
   // --- Headline numbers.
   const rated = inRange.filter((w) => w.rating !== null);
-  const loved = rated.filter((w) => w.rating === 'loved').length;
+  const loved = rated.filter((w) => isLoved(w.rating)).length;
   const priced = inRange.filter((w) => w.price !== null);
   const kpis = {
     wines: inRange.length,
