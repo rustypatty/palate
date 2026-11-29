@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Wine, WineStyle } from '../types';
 import { APPELLATIONS, canonicalGrape, findAppellation } from './appellations';
 
@@ -74,7 +75,7 @@ const grapesOf = (w: Wine): string[] => {
 };
 const bump = (s: Stamp, w: Wine) => {
   s.tried++;
-  if (w.rating === 'loved') s.loved++;
+  if (isLoved(w.rating)) s.loved++;
   s.wines.push(w);
 };
 const byLove = <T extends Stamp>(a: T, b: T) => b.loved - a.loved || b.tried - a.tried || a.name.localeCompare(b.name);
@@ -137,7 +138,7 @@ export function buildPassport(wines: Wine[]): Passport {
 
   // 1. Next door to a place you loved.
   for (const place of placeList.filter((p) => p.loved > 0)) {
-    const lovedGrapes = new Set(place.wines.filter((w) => w.rating === 'loved').flatMap(grapesOf));
+    const lovedGrapes = new Set(place.wines.filter((w) => isLoved(w.rating)).flatMap(grapesOf));
     const fits = (n: string) => APPELLATIONS.find((a) => a.name === n)?.grapes.some((g) => lovedGrapes.has(g)) ?? false;
     const picks = [...place.notYet.filter(fits), ...place.notYet.filter((n) => !fits(n))].slice(0, 3);
     if (!picks.length) continue;
@@ -148,7 +149,7 @@ export function buildPassport(wines: Wine[]): Passport {
       tryThese: picks,
       waiting: [],
       area: place.name,
-      style: place.wines.filter((w) => w.rating === 'loved').map((w) => w.style).find(Boolean) ?? undefined,
+      style: place.wines.filter((w) => isLoved(w.rating)).map((w) => w.style).find(Boolean) ?? undefined,
     });
     if (next.length >= 2) break;
   }
@@ -156,7 +157,7 @@ export function buildPassport(wines: Wine[]): Passport {
   // 2. A grape you love, from somewhere you've never been.
   for (const g of grapeList.filter((x) => x.loved > 0)) {
     // The colour you loved it in: Grenache as a red shouldn't send you to a rosé region.
-    const styles = g.wines.filter((w) => w.rating === 'loved').map((w) => w.style ?? appOf(w)?.style ?? null);
+    const styles = g.wines.filter((w) => isLoved(w.rating)).map((w) => w.style ?? appOf(w)?.style ?? null);
     const style = styles.find(Boolean) ?? null;
     const home = homesOf(g.name, style).find((h) => !triedAreas.has(h.area));
     if (!home) continue;

@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Wine, WineStyle } from '../types';
 import { canonicalGrape, findAppellation } from './appellations';
 import { GRAPES } from './catalogMatch';
@@ -66,7 +67,7 @@ export function ratedStyle(wines: Wine[], style: WineStyle, wordsOf: (notes: str
       if (!k) continue;
       const cur = pts.get(k) ?? { sum: 0, loved: 0 };
       cur.sum += RATING_VALUE[w.rating!];
-      if (w.rating === 'loved') cur.loved++;
+      if (isLoved(w.rating)) cur.loved++;
       pts.set(k, cur);
     }
     // Ahead means at least one loved bottle and a clearly positive total.
@@ -117,7 +118,7 @@ function mainGrape(w: Wine): string {
 
 /** Main grapes you've rated "Wouldn't buy again" and never enjoyed (Merlot after a flat Côtes de Bourg). */
 export function passedGrapes(wines: Wine[]): string[] {
-  const enjoyed = new Set(wines.filter((w) => w.rating === 'loved' || w.rating === 'liked').map(mainGrape));
+  const enjoyed = new Set(wines.filter((w) => isLoved(w.rating) || w.rating === 'liked').map(mainGrape));
   return [...new Set(wines.filter((w) => w.rating === 'wouldnt').map(mainGrape))].filter((g) => g && !enjoyed.has(g));
 }
 
@@ -202,7 +203,7 @@ const round5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
  */
 export function usualPrice(wines: Wine[]): { low: number; high: number } | null {
   const shop = wines.filter((w) => w.price !== null && w.price > 0 && !/restaurant/i.test(w.notes) && w.rating !== 'wouldnt');
-  const loved = shop.filter((w) => w.rating === 'loved');
+  const loved = shop.filter((w) => isLoved(w.rating));
   const pool = (loved.length >= 3 ? loved : shop).map((w) => w.price!).sort((a, b) => a - b);
   if (pool.length < 2) return null;
   return { low: round5(percentile(pool, 0.25)), high: round5(percentile(pool, 0.75)) };

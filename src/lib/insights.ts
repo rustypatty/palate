@@ -55,7 +55,7 @@ export interface PriceContext {
   note: string | null;
 }
 
-export const RATING_VALUE: Record<Rating, number> = { loved: 1, liked: 0.5, wouldnt: -1 };
+export const RATING_VALUE: Record<Rating, number> = { wow: 1.25, loved: 1, liked: 0.5, wouldnt: -1 };
 
 export const WEIGHT: Record<SignalKind, number> = {
   producer: 3,
@@ -105,7 +105,8 @@ export function isSameWine(w: Wine, queryTokens: string[], partial = true): bool
 
 export function countRatings(wines: Wine[]): Counts {
   const c: Counts = { loved: 0, liked: 0, wouldnt: 0, untasted: 0 };
-  for (const w of wines) c[w.rating ?? 'untasted']++;
+  // Wow counts as loved: the tallies are for loved / liked / wouldn't.
+  for (const w of wines) c[w.rating === 'wow' ? 'loved' : (w.rating ?? 'untasted')]++;
   return c;
 }
 
@@ -285,6 +286,8 @@ export function verdictFor(exact: Wine[], signals: Signal[], related: Wine[] = [
   if (ratedExact) {
     const label = [ratedExact.producer, ratedExact.name].filter(Boolean).join(' ');
     switch (ratedExact.rating) {
+      case 'wow':
+        return { level: 'strong', title: 'A Wow for you', detail: `${label} is one of your standouts, rated “Wow”.`, score: 1, weight: 3 };
       case 'loved':
         return { level: 'strong', title: 'You loved this one', detail: `${label} is already in your collection as “Loved it”.`, score: 1, weight: 3 };
       case 'liked':

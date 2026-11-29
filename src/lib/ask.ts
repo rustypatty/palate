@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Rating, Wine } from '../types';
 import { canonicalGrape, findAppellation, findGrapes } from './appellations';
 import { currentWindow } from './drinkWindow';
@@ -37,7 +38,7 @@ export interface AskTurn {
   error?: string;
 }
 
-const RATING_WORD: Record<Rating, string> = { loved: 'Loved', liked: 'Liked', wouldnt: "Wouldn't buy again" };
+const RATING_WORD: Record<Rating, string> = { wow: 'Wow (a standout, loved it)', loved: 'Loved', liked: 'Liked', wouldnt: "Wouldn't buy again" };
 
 /** Wines the chat knows about: your collection and Want to try (not the ones you passed on). */
 export const askable = (wines: Wine[]) => wines.filter((w) => w.list !== 'passed' && (w.producer || w.name));
@@ -81,7 +82,7 @@ const count = <T,>(xs: T[]) => {
 /** Example questions from your own wines: your favourite country, a region you keep loving, what's at home. */
 export function suggestions(wines: Wine[]): string[] {
   const mine = askable(wines).filter((w) => !w.list);
-  const loved = mine.filter((w) => w.rating === 'loved');
+  const loved = mine.filter((w) => isLoved(w.rating));
   const out: string[] = [];
   const country = count(loved.map((w) => w.country).filter(Boolean))[0];
   out.push(country ? `What did I love from ${country[0]}?` : 'What have I loved most?');

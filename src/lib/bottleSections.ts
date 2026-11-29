@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Wine, WineStyle } from '../types';
 import { canonicalGrape, factsFromText, findAppellation } from './appellations';
 import type { CatalogFacts } from './catalogFacts';
@@ -117,7 +118,7 @@ export interface GrapeCard {
   loved: { grape: string; n: number } | null;
 }
 
-const lovedWith = (all: Wine[], grape: string) => all.filter((w) => w.rating === 'loved' && w.list !== 'passed' && w.grapes.some((g) => canonicalGrape(g) === grape)).length;
+const lovedWith = (all: Wine[], grape: string) => all.filter((w) => isLoved(w.rating) && w.list !== 'passed' && w.grapes.some((g) => canonicalGrape(g) === grape)).length;
 
 /** One card for all the wine's grapes, so a blend doesn't stretch the page. */
 export function grapeCard(wine: Wine, all: Wine[], facts: CatalogFacts | null = null): GrapeCard | null {
@@ -165,7 +166,7 @@ export function regionCard(wine: Wine, all: Wine[], taste: TasteProfile | null, 
     const a = findAppellation(placeText(w));
     return app ? a?.name === app.name : (a?.area ?? w.region.trim()) === area;
   };
-  const loved = all.filter((w) => w.rating === 'loved' && w.list !== 'passed' && here(w));
+  const loved = all.filter((w) => isLoved(w.rating) && w.list !== 'passed' && here(w));
   const fav = taste?.enough ? taste.likes.find((a) => a.kind === 'region' || a.kind === 'area') : undefined;
   const isFav = Boolean(fav && [app?.name, area].some((n) => n && n.toLowerCase() === fav.value.toLowerCase()));
   const allRed = loved.length > 0 && loved.every((w) => w.style === 'red');

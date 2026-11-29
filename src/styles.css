@@ -1034,6 +1034,11 @@ img {
   color: #fff;
 }
 
+.rating-badge.wow {
+  background: linear-gradient(135deg, #b8862f, #8a5a14);
+  color: #fff;
+}
+
 .rating-badge.liked {
   background: #fff;
   color: var(--ink);
@@ -1044,11 +1049,11 @@ img {
   color: var(--ink-3);
 }
 
-/* Three tiles; the chosen one blooms burgundy with a slight overshoot. */
+/* Four tiles; the chosen one blooms burgundy with a slight overshoot. */
 .rating-picker {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .rating-option {

@@ -109,6 +109,8 @@ const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : Array.
 const titled = (w: Json) => [str(w.wine), w.vintage ? String(w.vintage) : ''].filter(Boolean).join(' ');
 
 const RATED: Record<string, Rating> = {
+  wow: 'wow',
+  exceptional: 'wow',
   loved: 'loved',
   really_liked: 'liked',
   liked: 'liked',

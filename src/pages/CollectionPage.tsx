@@ -1,3 +1,4 @@
+import { isLoved } from '../lib/constants';
 import { Bookmark, MessageSquare, Plus, Search, Share, SlidersHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,6 +26,7 @@ import type { AddPrefill } from './WineFormPage';
 
 const SHELVES: { value: Shelf; label: string }[] = [
   { value: 'all', label: 'All' },
+  { value: 'wow', label: 'Wow' },
   { value: 'loved', label: 'Loved' },
   { value: 'liked', label: 'Liked' },
   { value: 'wouldnt', label: 'Wouldn’t buy again' },
@@ -55,7 +57,7 @@ const shortProducer = (w: Wine) => (w.producer || w.name).replace(/\s*\(.*?\)\s*
 
 /** The golden-hour welcome: how many bottles you'd pour again, and the latest of them standing in the light. */
 function Hero({ wines }: { wines: Wine[] }) {
-  const loved = useMemo(() => wines.filter((w) => w.rating === 'loved').sort((a, b) => b.updatedAt - a.updatedAt), [wines]);
+  const loved = useMemo(() => wines.filter((w) => isLoved(w.rating)).sort((a, b) => b.updatedAt - a.updatedAt), [wines]);
   const withPhoto = loved.filter((w) => shownPhoto(w.photo));
   const owned = wines.reduce((n, w) => n + w.owned, 0);
   const latest = withPhoto[0] ?? loved[0];

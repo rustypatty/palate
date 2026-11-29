@@ -1,3 +1,4 @@
+import { isLoved } from '../lib/constants';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
@@ -36,14 +37,14 @@ export function MoreLikeThis({ wine }: { wine: Wine }) {
   const running = useSyncExternalStore(likeSearch.subscribe, () => likeSearch.running(wine.id));
   const failed = useSyncExternalStore(likeSearch.subscribe, () => likeSearch.error(wine.id));
   const hasKey = Boolean(getApiKey());
-  const enjoyed = wine.rating === 'loved' || wine.rating === 'liked';
+  const enjoyed = isLoved(wine.rating) || wine.rating === 'liked';
 
   const start = () => {
     tried.add(wine.id);
     const all = wines ?? [];
     searchLikeThis(wine, {
       taste: taste?.summary ?? [],
-      loved: all.filter((w) => w.rating === 'loved').map(listName),
+      loved: all.filter((w) => isLoved(w.rating)).map(listName),
       disliked: all.filter((w) => w.rating === 'wouldnt').map(listName),
       skip: [...(lists?.want ?? []), ...(lists?.passed ?? []), ...all].map(listName).slice(0, 40),
     });

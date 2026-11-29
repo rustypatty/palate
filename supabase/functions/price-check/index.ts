@@ -52,7 +52,8 @@ interface Report {
 }
 
 // Same rules as src/lib/priceWatch.ts: Loved wines and Want to try bottles, unless switched off.
-const isWatched = (w: Wine) => (w.list === 'want' || (!w.list && w.rating === 'loved')) && !w.watchOff;
+const isLoved = (r: unknown) => r === 'loved' || r === 'wow';
+const isWatched = (w: Wine) => (w.list === 'want' || (!w.list && isLoved(w.rating))) && !w.watchOff;
 const DAY_MS = 24 * 3600 * 1000;
 
 /** 10% or more below the last price (else what you paid), or the lowest in 180 days. */

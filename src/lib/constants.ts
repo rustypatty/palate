@@ -1,12 +1,17 @@
 import type { Rating, WineStyle } from '../types';
 
+/** Loved or better: the top tier ("Wow") counts as loved everywhere loves are counted. */
+export const isLoved = (r: Rating | null | undefined): boolean => r === 'loved' || r === 'wow';
+
 export const RATINGS: { value: Rating; label: string; short: string }[] = [
+  { value: 'wow', label: 'Wow', short: 'Wow' },
   { value: 'loved', label: 'Loved it', short: 'Loved' },
   { value: 'liked', label: 'Liked it', short: 'Liked' },
   { value: 'wouldnt', label: 'Wouldn’t buy again', short: 'Wouldn’t buy' },
 ];
 
 export const RATING_LABEL: Record<Rating, string> = {
+  wow: 'Wow',
   loved: 'Loved it',
   liked: 'Liked it',
   wouldnt: 'Wouldn’t buy again',

@@ -1,3 +1,4 @@
+import { isLoved } from '../lib/constants';
 import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Heart, Plus, X } from 'lucide-react';
 import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -118,7 +119,7 @@ export function FillerTile({ to, label, state }: { to: string; label: string; st
 /** One of your wines, small, on a burgundy-tinted shelf. */
 /** `tag`: a small label on the bottle, e.g. "Drink soon". */
 export function MiniWineCard({ wine, note, tag }: { wine: Wine; note?: string; tag?: string }) {
-  const loved = !note && wine.rating === 'loved';
+  const loved = !note && isLoved(wine.rating);
   return (
     <Link to={`/wine/${wine.id}`} className="mini-card lift">
       <div className="tile shelf-stage">

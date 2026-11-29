@@ -1,3 +1,4 @@
+import { isLoved } from './constants';
 import type { Rating, Wine, WineStyle } from '../types';
 import { PRICE_BANDS, STYLE_LABEL } from './constants';
 import { fold, tokens } from './text';
@@ -58,6 +59,8 @@ function inShelf(w: Wine, shelf: Shelf): boolean {
       return w.owned > 0;
     case 'untasted':
       return w.rating === null;
+    case 'loved':
+      return isLoved(w.rating);
     default:
       return w.rating === shelf;
   }
@@ -71,7 +74,7 @@ function inPriceBands(w: Wine, ids: string[]): boolean {
 
 const yearOf = (w: Wine) => (typeof w.vintage === 'number' ? w.vintage : null);
 
-const RATING_ORDER: Record<string, number> = { loved: 0, liked: 1, wouldnt: 2, null: 3 };
+const RATING_ORDER: Record<string, number> = { wow: -1, loved: 0, liked: 1, wouldnt: 2, null: 3 };
 
 export function applyFilters(wines: Wine[], f: Filters): Wine[] {
   const countries = new Set(f.countries.map(fold));

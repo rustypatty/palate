@@ -1,3 +1,4 @@
+import { isLoved } from '../lib/constants';
 import { ArrowUp, ArrowUpRight, ChevronRight, Heart } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 
@@ -21,7 +22,7 @@ export interface StorePicksPrefill {
 
 function ratingLine(w: Wine) {
   if (w.list === 'want') return 'Want to try';
-  if (w.rating === 'loved')
+  if (isLoved(w.rating))
     return (
       <>
         <Heart size={12} fill="currentColor" strokeWidth={0} /> Loved
@@ -41,7 +42,7 @@ function WineRow({ wine }: { wine: Wine }) {
       <span className="ask-wine-text">
         {wine.producer && wine.name && <span className="ask-wine-producer">{wine.producer}</span>}
         <span className="ask-wine-name">{[wine.name || wine.producer, wine.vintage ?? ''].filter(Boolean).join(' ')}</span>
-        <span className={`ask-wine-rating${wine.rating === 'loved' && wine.list !== 'want' ? ' loved' : ''}`}>{ratingLine(wine)}</span>
+        <span className={`ask-wine-rating${isLoved(wine.rating) && wine.list !== 'want' ? ' loved' : ''}`}>{ratingLine(wine)}</span>
       </span>
       <ChevronRight size={18} strokeWidth={1.7} className="ask-wine-chev" />
     </Link>
