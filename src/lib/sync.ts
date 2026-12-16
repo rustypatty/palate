@@ -60,7 +60,24 @@ export function mergeWines(mine: Wine, theirs: Wine): Wine {
 /** Same wine data, whatever the timestamp. */
 const sameWine = (a: Wine, b: Wine) => sameValue({ ...a, updatedAt: 0 }, { ...b, updatedAt: 0 });
 
-const rowOf = (w: Wine): RemoteRow => ({ id: w.id, updated_at: w.updatedAt, deleted: false, data: w });
+/**
+ * Text the database can't keep in JSON: the NUL character and half of a surrogate pair. One such
+ * character (from a scanned label, say) made every upload fail, which stopped the sync before it
+ * brought down changes from other devices.
+ */
+const UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/** A copy with that text taken out of every string, however deep. */
+export function cloudSafe<T>(v: T): T {
+  if (typeof v === 'string') return v.replace(UNSTORABLE, '') as T;
+  if (Array.isArray(v)) return v.map(cloudSafe) as T;
+  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) {
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [cloudSafe(k), cloudSafe(x)])) as T;
+  }
+  return v;
+}
+
+const rowOf = (w: Wine): RemoteRow => ({ id: w.id, updated_at: w.updatedAt, deleted: false, data: cloudSafe(w) });
 
 export async function syncOnce(remote: Remote, database: PalateDB = db): Promise<SyncResult> {
   const remoteMeta = new Map((await remote.list()).map((r) => [r.id, r]));

@@ -2,7 +2,7 @@
 // (jsdom’s Blob does not survive fake-indexeddb’s structured clone; Node’s does.)
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createWine, deleteWine, emptyDraft, PalateDB, savePhoto, updateWine } from '../db';
-import { mergeWines, syncOnce, type Remote, type RemoteRow } from './sync';
+import { cloudSafe, mergeWines, syncOnce, type Remote, type RemoteRow } from './sync';
 import type { Wine } from '../types';
 
 /** An in-memory stand-in for the online copy, shared by two "devices". */
@@ -48,6 +48,19 @@ describe('sync', () => {
     // Nothing left to do on either side.
     expect(await syncOnce(cloud.remote, laptop)).toEqual({ sent: 0, received: 0, removed: 0 });
     expect(await syncOnce(cloud.remote, phone)).toEqual({ sent: 0, received: 0, removed: 0 });
+  });
+
+  it('takes out text the database can’t store before sending, so one odd character can’t stall the sync', async () => {
+    const id = await createWine({ ...emptyDraft(), producer: 'Ramonet\u0000', notes: 'Boudriotte \uD83C', grapes: ['Pinot\u0000 Noir'] }, phone);
+    await syncOnce(cloud.remote, phone);
+    const sent = cloud.rows.get(id)!.data as Wine;
+    expect(sent).toMatchObject({ producer: 'Ramonet', notes: 'Boudriotte ', grapes: ['Pinot Noir'] });
+    expect(JSON.stringify(sent)).not.toMatch(/\\u0000|\\ud83c"/i);
+  });
+
+  it('leaves ordinary text, emoji and accents alone', () => {
+    const w = { producer: 'Château Léoville 🍷', n: 3, photo: null, grapes: ['Grenache'] };
+    expect(cloudSafe(w)).toEqual(w);
   });
 
   it('merges collections that started on different devices', async () => {
