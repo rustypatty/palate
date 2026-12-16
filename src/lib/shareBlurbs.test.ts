@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wine } from '../test/fixtures';
 import { byCountry, type ShareBlurb, type SharedWine } from './share';
-import { areaOf, blurbsFor, tagFor, type Write } from './shareBlurbs';
+import { areaOf, BATCH, blurbsFor, tagFor, type Write } from './shareBlurbs';
 
 // Rusty's shared wines, as they are.
 const santenay = wine({ id: 'santenay', producer: 'Benoit Girardin', name: 'Santenay Premier Cru Clos Rousseau', region: 'Santenay', country: 'France', grapes: ['Pinot Noir'], style: 'red' });
@@ -38,7 +38,7 @@ describe('tags without Claude', () => {
 describe('writing the friendly bits', () => {
   const blurb = (line: string): ShareBlurb => ({ tag: 'Light & silky', line, pairing: 'roast chicken, mushrooms, salmon' });
 
-  it('keeps what was written last time and asks Claude only about new wines, in one request', async () => {
+  it('keeps what was written last time and asks Claude only about new wines', async () => {
     const asked: string[][] = [];
     const write: Write = async (asks) => {
       asked.push(asks.map((a) => a.name));
@@ -48,6 +48,21 @@ describe('writing the friendly bits', () => {
     expect(asked).toEqual([['Mercurey Premier Cru En Sazenay']]);
     expect(out.santenay.line).toBe('Kept');
     expect(out.mercurey.line).toBe('New: Mercurey Premier Cru En Sazenay');
+  });
+
+  it('splits many new wines into batches and keeps each answer with its wine', async () => {
+    const many = Array.from({ length: BATCH * 2 + 3 }, (_, i) => ({ ...mercurey, id: `w${i}`, name: `Wine ${i}` }));
+    const sizes: number[] = [];
+    const write: Write = async (asks) => {
+      sizes.push(asks.length);
+      if (asks[0].name === `Wine ${BATCH}`) return { ok: false, reason: 'cut short' };
+      return { ok: true, blurbs: asks.map((a) => blurb(`New: ${a.name}`)) };
+    };
+    const out = await blurbsFor(many, {}, write);
+    expect(sizes).toEqual([BATCH, BATCH, 3]);
+    expect(out.w0.line).toBe('New: Wine 0');
+    expect(out[`w${BATCH * 2 + 2}`].line).toBe(`New: Wine ${BATCH * 2 + 2}`);
+    expect(out[`w${BATCH}`].line).toBe('');
   });
 
   it('falls back to a tag from the grapes when Claude can’t write them', async () => {

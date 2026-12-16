@@ -475,7 +475,7 @@ export function CollectionPage() {
           <div className="toolbar">
             <span className="toolbar-count">
               {results.length} {results.length === 1 ? 'wine' : 'wines'}
-              {filters.shelf === 'loved' && (
+              {(filters.shelf === 'loved' || filters.shelf === 'wow') && (
                 <button type="button" className="chip outline share-chip" onClick={() => setSharing(true)}>
                   <Share size={15} /> Share
                 </button>
