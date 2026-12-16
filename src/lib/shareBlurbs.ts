@@ -4,8 +4,8 @@ import { SHARE_TAGS, type ShareBlurb, type ShareTag } from './share';
 
 /**
  * The friendly bits on the shared page, for people new to wine: a short taste tag ("Light &
- * silky"), one plain sentence and a few foods. Claude writes them for all the new wines in one
- * request when you share (blurbsClient.ts); a tag from the grapes stands in when it can't.
+ * silky"), one plain sentence and a few foods. Claude writes them for the new wines, in small
+ * batches, when you share (blurbsClient.ts); a tag from the grapes stands in when it can't.
  */
 
 /** The better-known area a wine comes from ("Burgundy" for Mercurey), or empty when the region already says it. */
@@ -31,6 +31,9 @@ export function tagFor(w: Pick<Wine, 'style' | 'grapes' | 'region' | 'name'>): S
   return 'Bold & rich';
 }
 
+/** Wines per request to Claude. */
+export const BATCH = 15;
+
 export type BlurbAsk = { producer: string; name: string; vintage: string; place: string; grapes: string[]; style: string; about: string };
 export type Write = (asks: BlurbAsk[]) => Promise<{ ok: true; blurbs: (ShareBlurb | null)[] } | { ok: false; reason: string }>;
 
@@ -43,7 +46,7 @@ async function writeWithKey(asks: BlurbAsk[]) {
 
 /**
  * A blurb for every wine: kept from the last share when there is one, written by Claude for the
- * rest in one request, or just a tag from the grapes if that fails.
+ * rest in small batches, or just a tag from the grapes if that fails.
  */
 export async function blurbsFor(wines: Wine[], kept: Record<string, ShareBlurb | undefined>, write: Write = writeWithKey): Promise<Record<string, ShareBlurb>> {
   const out: Record<string, ShareBlurb> = {};
@@ -62,9 +65,13 @@ export async function blurbsFor(wines: Wine[], kept: Record<string, ShareBlurb |
       style: w.style ?? '',
       about: [w.take?.whatItIs, w.take?.taste].filter(Boolean).join(' ').slice(0, 600),
     }));
-    const res = await write(asks).catch(() => ({ ok: false as const, reason: 'unexpected error' }));
+    // Small batches side by side: one request for dozens of wines is slow and can run out of room.
+    const batches: BlurbAsk[][] = [];
+    for (let i = 0; i < asks.length; i += BATCH) batches.push(asks.slice(i, i + BATCH));
+    const results = await Promise.all(batches.map((b) => write(b).catch(() => ({ ok: false as const, reason: 'unexpected error' }))));
     for (const [i, w] of missing.entries()) {
-      const b = res.ok ? res.blurbs[i] : null;
+      const res = results[Math.floor(i / BATCH)];
+      const b = res.ok ? res.blurbs[i % BATCH] : null;
       out[w.id] = b && SHARE_TAGS.includes(b.tag) ? b : { tag: tagFor(w), line: '', pairing: '' };
     }
   }
