@@ -8458,3 +8458,51 @@ body:has(.ins-page) {
     padding-top: 12px;
   }
 }
+
+/* Speak a search or a question (MicButton): shown only where the browser can recognise speech. */
+.mic-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: background 0.2s var(--glide), color 0.2s var(--glide);
+}
+.mic-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mic-btn.on {
+  background: var(--wine-grad);
+  color: #fff;
+  animation: mic-pulse 1.4s ease-in-out infinite;
+}
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(122, 28, 46, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(122, 28, 46, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn.on { animation: none; }
+}
+.search .mic-btn.search-mic {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.search .mic-btn svg {
+  position: static;
+  transform: none;
+  color: inherit;
+}
+.search.has-mic input {
+  padding-right: 96px;
+}
+.search.has-mic .clear {
+  right: 50px;
+}

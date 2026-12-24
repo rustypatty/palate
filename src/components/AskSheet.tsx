@@ -13,6 +13,7 @@ import { hasApiKey } from '../lib/labelReader';
 import { storeById, type StoreId } from '../lib/stores';
 import type { Wine } from '../types';
 import { BottleImage } from './BottleImage';
+import { MicButton } from './MicButton';
 import { Sheet } from './Sheet';
 
 /** Where "Find at …" takes you: In store, that store's list, filtered to the answer's colour. */
@@ -112,7 +113,8 @@ function Answer({ a, wines, count, onStore }: { a: Partial<AskAnswer>; wines: Ma
 }
 
 /** "Ask your wines": a chat about your own wines, opened from My wines. Read-only. */
-export function AskSheet({ onClose }: { onClose: () => void }) {
+/** `question`: asked straight away when the sheet opens (a question spoken into the search box). */
+export function AskSheet({ onClose, question }: { onClose: () => void; question?: string }) {
   const all = useAllWines();
   const navigate = useNavigate();
   const [turns, setTurns] = useState<AskTurn[]>(loadTurns);
@@ -148,6 +150,19 @@ export function AskSheet({ onClose }: { onClose: () => void }) {
     if (ctl.signal.aborted) return;
     setLive(null);
     setTurns((t) => [...t, out.ok ? { q, a: out.answer } : { q, a: null, error: out.reason }]);
+  };
+
+  // A spoken question from the search box: asked once, when the wines have loaded.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!question || asked.current || !all || !hasKey) return;
+    asked.current = true;
+    void send(question);
+  }, [question, all, hasKey]); // send is recreated each render; this runs once per spoken question
+
+  const heard = (spokenText: string, final: boolean) => {
+    if (final) void send(spokenText);
+    else setText(spokenText);
   };
 
   const newChat = () => {
@@ -206,6 +221,7 @@ export function AskSheet({ onClose }: { onClose: () => void }) {
             enterKeyHint="send"
             disabled={!hasKey}
           />
+          <MicButton onText={heard} className="ask-mic" disabled={!hasKey || live !== null} />
           <button type="submit" className={`ask-send${text.trim() ? ' ready' : ''}`} disabled={!text.trim() || live !== null || !hasKey} aria-label="Send">
             <ArrowUp size={22} strokeWidth={2} />
           </button>
