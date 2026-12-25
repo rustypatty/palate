@@ -20,7 +20,7 @@ export function BottleImage({ photo: given, alt, eager = false }: { photo: Photo
   // Camera photos never show: the silhouette stands in until a web photo is found.
   const photo = shownPhoto(given);
   const original = usePhotoUrl(photo);
-  const url = useTrimmedPhoto(original);
+  const url = useTrimmedPhoto(original, eager);
   const [failed, setFailed] = useState<string | null>(null);
   if (!photo) return <BottlePlaceholder />;
   if (!url) return null; // on-device photo still loading, or being trimmed

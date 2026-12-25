@@ -251,14 +251,45 @@ async function trim(src: string): Promise<string | null> {
  * The photo with its empty margins trimmed, the original if it can't be, or undefined for
  * a moment while it's worked out (so the bottle doesn't visibly jump in size).
  */
-export function useTrimmedPhoto(src: string | null): string | null | undefined {
+/**
+ * Trimming reads every pixel of a photo, so opening a big collection used to start hundreds at
+ * once and the first bottle on screen waited behind all of them. Jobs now run two at a time,
+ * and an urgent one (the bottle at the top of the home page) goes to the front of the line.
+ */
+const RUNNING_MAX = 2;
+let running = 0;
+const waiting: Array<() => void> = [];
+
+function next() {
+  while (running < RUNNING_MAX && waiting.length) {
+    running++;
+    waiting.shift()!();
+  }
+}
+
+export function schedule<T>(job: () => Promise<T>, urgent = false): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const run = () =>
+      job()
+        .then(resolve, reject)
+        .finally(() => {
+          running--;
+          next();
+        });
+    if (urgent) waiting.unshift(run);
+    else waiting.push(run);
+    next();
+  });
+}
+
+export function useTrimmedPhoto(src: string | null, urgent = false): string | null | undefined {
   const [done, setDone] = useState<{ src: string; url: string | null } | null>(null);
   useEffect(() => {
     if (!src) return;
     let alive = true;
     let job = cache.get(src);
     if (!job) {
-      job = trim(src).catch(() => null);
+      job = schedule(() => trim(src), urgent).catch(() => null);
       cache.set(src, job);
     }
     // The trimmed photo replaces the original whenever it's ready, even after the wait below.
