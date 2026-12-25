@@ -8506,3 +8506,138 @@ body:has(.ins-page) {
 .search.has-mic .clear {
   right: 50px;
 }
+
+/* Voice: the home mic, and the half moon that rises while it listens. */
+.icon-btn.voice-btn {
+  background: var(--wine-grad);
+  color: #fff;
+  box-shadow: var(--sh-wine);
+}
+.voice-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(255, 252, 250, 0.82);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  animation: voice-fade 0.25s var(--glide);
+  overflow: hidden;
+  cursor: pointer;
+}
+.voice-layer.leaving {
+  animation: voice-out 0.26s var(--glide) forwards;
+}
+.voice-words {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 28px 28px;
+}
+.voice-words p {
+  margin: 0;
+  font-family: var(--font-display);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+.voice-words .said {
+  font-size: clamp(28px, 8vw, 44px);
+  color: var(--ink);
+}
+.voice-words .prompt {
+  font-size: clamp(22px, 6vw, 32px);
+  color: var(--ink-3);
+}
+.voice-moon {
+  position: relative;
+  height: min(46vh, 380px);
+  flex: none;
+  animation: voice-rise 0.5s var(--spring);
+}
+.voice-layer.leaving .voice-moon {
+  animation: voice-sink 0.26s var(--glide) forwards;
+}
+.voice-moon::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 170vw;
+  max-width: 1100px;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(60% 40% at 50% 8%, rgba(236, 140, 130, 0.45), transparent 70%), var(--wine-grad);
+  box-shadow: 0 -18px 60px -10px rgba(122, 31, 53, 0.55);
+}
+.voice-glow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 170vw;
+  max-width: 1100px;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(176, 48, 72, 0.5);
+  animation: voice-breathe 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.voice-glow.beat {
+  animation: voice-beat 0.55s var(--glide), voice-breathe 1.8s ease-in-out 0.55s infinite;
+}
+.voice-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 34px;
+  color: #fff;
+}
+.voice-mic {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.voice-hint {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.voice-type {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@keyframes voice-fade { from { opacity: 0; } }
+@keyframes voice-out { to { opacity: 0; } }
+@keyframes voice-rise { from { transform: translateY(100%); } }
+@keyframes voice-sink { to { transform: translateY(100%); } }
+@keyframes voice-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(176, 48, 72, 0.4); }
+  50% { box-shadow: 0 0 0 22px rgba(176, 48, 72, 0); }
+}
+@keyframes voice-beat {
+  from { box-shadow: 0 0 0 4px rgba(200, 60, 85, 0.55); }
+  to { box-shadow: 0 0 0 40px rgba(200, 60, 85, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-layer, .voice-moon, .voice-glow, .voice-glow.beat { animation: none !important; }
+}
