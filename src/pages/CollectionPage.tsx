@@ -9,7 +9,6 @@ import { looksLikeQuestion, speechSupported } from '../lib/voice';
 import { ShareSheet } from '../components/ShareSheet';
 import { BottleImage, BottlePlaceholder } from '../components/BottleImage';
 import { FilterSheet, SORTS } from '../components/FilterSheet';
-import { FillerTile, MiniWineCard, ShelfRow } from '../components/Shelf';
 import { RatePrompt, StorePicksRow } from '../components/StorePicks';
 import { TonightCard } from '../components/TonightCard';
 import { HeroDoors } from '../components/HeroDoors';
@@ -21,11 +20,8 @@ import { PRICE_BANDS, STYLE_LABEL } from '../lib/constants';
 import { producerAndName } from '../lib/format';
 import { shownPhoto } from '../lib/image';
 import { activeFilterCount, applyFilters, DEFAULT_FILTERS, type Filters, type Shelf } from '../lib/filters';
-import { currentWindow, drinkSoon, STATUS_LABEL, windowStatus } from '../lib/drinkWindow';
-import { buyAgain } from '../lib/recommend';
 import { useTaste } from '../lib/usePicks';
 import type { Wine } from '../types';
-import type { AddPrefill } from './WineFormPage';
 
 const SHELVES: { value: Shelf; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -233,75 +229,16 @@ function HeroBottle({ wine, height, onRatio }: { wine: Wine; height: number; onR
   );
 }
 
-/** "Drink soon" or "Past its best" on a bottle at the end of its best years. */
-function cellarTag(w: Wine): string | undefined {
-  const dw = currentWindow(w);
-  const status = dw && windowStatus(dw);
-  return status === 'soon' || status === 'past' ? STATUS_LABEL[status] : undefined;
-}
-
-/** Suggestion rows above the collection, shown only while browsing. */
-function HomeRows({ wines, onShow }: { wines: Wine[]; onShow: (shelf: Shelf) => void }) {
+/** The prompt cards above the collection, shown only while browsing. */
+function HomeRows({ wines }: { wines: Wine[] }) {
   const taste = useTaste();
-  const wide = useMediaQuery('(min-width: 1024px)');
-  // Loved, and none left at home: the ones to buy again.
-  const shortlist = useMemo(() => buyAgain(wines), [wines]);
-  // Bottles at the end of their best years (or past them) first, tagged; then the latest.
-  const cellar = useMemo(() => {
-    const soon = drinkSoon(wines);
-    const rest = wines.filter((w) => w.owned > 0 && !soon.includes(w)).sort((a, b) => b.updatedAt - a.updatedAt);
-    return [...soon, ...rest];
-  }, [wines]);
-  const seeAll = (shelf: Shelf) => (
-    <button type="button" className="text-link" onClick={() => onShow(shelf)}>
-      See all
-    </button>
-  );
-  const shortRow = shortlist.length > 0 && (
-    <ShelfRow
-      title="Your shortlist"
-      sub="Loved it — buy again"
-      grid={{ seeAll: seeAll('loved'), filler: <FillerTile to="/add" label="Add a loved wine" state={{ draft: { rating: 'loved' } } satisfies AddPrefill} /> }}
-    >
-      {shortlist.slice(0, wide ? undefined : 12).map((wine) => (
-        <MiniWineCard key={wine.id} wine={wine} />
-      ))}
-    </ShelfRow>
-  );
-  const cellarRow = cellar.length > 0 && (
-    <ShelfRow
-      title="In your cellar"
-      sub={(() => {
-        const n = cellar.reduce((t, w) => t + w.owned, 0);
-        return `${n} ${n === 1 ? 'bottle' : 'bottles'} on hand`;
-      })()}
-      grid={{ seeAll: seeAll('owned'), filler: <FillerTile to="/add" label="Add a bottle you own" state={{ draft: { owned: 1 } } satisfies AddPrefill} /> }}
-    >
-      {cellar.map((wine) => (
-        <MiniWineCard key={wine.id} wine={wine} note={`${wine.owned} in cellar`} tag={cellarTag(wine)} />
-      ))}
-    </ShelfRow>
-  );
-  // Two short rows sit side by side on a wide screen.
-  const pair = wide && shortlist.length > 0 && cellar.length > 0 && shortlist.length <= 4 && cellar.length <= 4;
+  const hasCellar = wines.some((w) => w.owned > 0);
   return (
     <div className="home-rows">
-      {/* The prompt cards sit together, closer than the shelves below them. */}
       <div className="home-top">
-        {cellar.length > 0 && <TonightCard />}
+        {hasCellar && <TonightCard />}
         {taste && !taste.enough ? <RatePrompt rated={taste.rated} /> : <StorePicksRow />}
       </div>
-      {pair ? (
-        <div className="shelf-pair">
-          {shortRow}
-          {cellarRow}
-        </div>
-      ) : (
-        <>
-          {shortRow}
-          {cellarRow}
-        </>
-      )}
     </div>
   );
 }
@@ -474,10 +411,7 @@ export function CollectionPage() {
       </div>
 
       {browsing && (
-        <HomeRows
-          wines={wines}
-          onShow={showShelf}
-        />
+<HomeRows wines={wines} />
       )}
 
       <section className="collection" aria-label="Your collection">
