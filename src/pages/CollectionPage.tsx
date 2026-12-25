@@ -1,9 +1,10 @@
 import { isLoved } from '../lib/constants';
-import { Bookmark, MessageSquare, Plus, Search, Share, SlidersHorizontal, X } from 'lucide-react';
+import { Bookmark, MessageSquare, Mic, Plus, Search, Share, SlidersHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AskSheet } from '../components/AskSheet';
 import { MicButton } from '../components/MicButton';
+import { VoiceOverlay } from '../components/VoiceOverlay';
 import { looksLikeQuestion, speechSupported } from '../lib/voice';
 import { ShareSheet } from '../components/ShareSheet';
 import { BottleImage, BottlePlaceholder } from '../components/BottleImage';
@@ -305,7 +306,7 @@ function HomeRows({ wines, onShow }: { wines: Wine[]; onShow: (shelf: Shelf) => 
   );
 }
 
-function SearchBox({ value, onChange, onAsk }: { value: string; onChange: (q: string) => void; onAsk: (question: string) => void }) {
+function SearchBox({ value, onChange, onAsk, mic = false }: { value: string; onChange: (q: string) => void; onAsk: (question: string) => void; mic?: boolean }) {
   // Spoken words fill the search as they come in; a spoken question goes to Ask instead.
   const heard = (text: string, final: boolean) => {
     if (final && looksLikeQuestion(text)) {
@@ -313,8 +314,9 @@ function SearchBox({ value, onChange, onAsk }: { value: string; onChange: (q: st
       onAsk(text);
     } else onChange(text);
   };
+  const withMic = mic && speechSupported();
   return (
-    <label className={`search${speechSupported() ? ' has-mic' : ''}`}>
+    <label className={`search${withMic ? ' has-mic' : ''}`}>
       <Search size={20} strokeWidth={1.7} />
       <span className="sr-only">Search your wines</span>
       <input
@@ -330,7 +332,7 @@ function SearchBox({ value, onChange, onAsk }: { value: string; onChange: (q: st
           <X size={18} />
         </button>
       )}
-      <MicButton onText={heard} className="search-mic" />
+      {withMic && <MicButton onText={heard} className="search-mic" />}
     </label>
   );
 }
@@ -343,6 +345,7 @@ export function CollectionPage() {
   const query = useDebounced(filters.query, 120);
   const [asking, setAsking] = useState(false);
   const [spoken, setSpoken] = useState<string | null>(null);
+  const [voice, setVoice] = useState(false);
   const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
@@ -376,9 +379,15 @@ export function CollectionPage() {
             </span>
           )}
         </Link>
-        <button type="button" className="icon-btn" onClick={() => setAsking(true)} aria-label="Ask your wines">
-          <MessageSquare size={20} strokeWidth={1.6} />
-        </button>
+        {speechSupported() ? (
+          <button type="button" className="icon-btn voice-btn" onClick={() => setVoice(true)} aria-label="Speak to Palate">
+            <Mic size={20} strokeWidth={1.8} />
+          </button>
+        ) : (
+          <button type="button" className="icon-btn" onClick={() => setAsking(true)} aria-label="Ask your wines">
+            <MessageSquare size={20} strokeWidth={1.6} />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -396,12 +405,26 @@ export function CollectionPage() {
     setSpoken(question);
     setAsking(true);
   };
+  // What was said becomes a search when it names wines you have; anything else is a question for Ask.
+  const heard = (text: string) => {
+    const words = text.trim();
+    if (!words) return;
+    const finds = wines ? applyFilters(wines, { ...filters, shelf: 'all', query: words }).length : 0;
+    if (looksLikeQuestion(words) || finds === 0) {
+      askAloud(words);
+      return;
+    }
+    set({ query: words, shelf: 'all' });
+    window.requestAnimationFrame(() => document.querySelector('.collection')?.scrollIntoView({ behavior: 'smooth' }));
+  };
+  const voiceLayer = voice && <VoiceOverlay onHeard={heard} onType={() => setAsking(true)} onClose={() => setVoice(false)} />;
 
   if (wines.length === 0) {
     return (
       <>
         {header}
         {askSheet}
+        {voiceLayer}
         <div className="empty">
           <div className="art">
             <BottlePlaceholder />
@@ -441,6 +464,7 @@ export function CollectionPage() {
     <>
       {header}
       {askSheet}
+      {voiceLayer}
       {sharing && <ShareSheet onClose={() => setSharing(false)} />}
       <Hero wines={wines} />
 
@@ -460,7 +484,7 @@ export function CollectionPage() {
         <div className="collection-head">
           <h2 className="title-lg">Your collection</h2>
           <div className="search-row desktop-only">
-            <SearchBox value={filters.query} onChange={(q) => set({ query: q })} onAsk={askAloud} />
+            <SearchBox value={filters.query} onChange={(q) => set({ query: q })} onAsk={askAloud} mic />
             {filterButton}
           </div>
         </div>
