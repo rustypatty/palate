@@ -6,7 +6,7 @@ import { checkImport, mapProduct, sourceUrl } from '../_shared/totalwine.ts';
  * the connect key made in the app (header x-palate-key); only its hash is stored.
  *   POST /tw-import           the bottles on one Total Wine page, with their store's stock
  *   POST /tw-import/claim     the next refresh job to work on (supabase/totalwine_refresh.sql), or none
- *   POST /tw-import/progress  { jobId, nextPage, totalPages, saved, inStock, status?, message? }
+ *   POST /tw-import/progress  { jobId, nextPage, totalPages, saved, inStock, status?, message?, debug? }
  */
 
 const STALE_MS = 15 * 60 * 1000;
@@ -58,6 +58,8 @@ async function progress(body: Record<string, unknown>) {
   const status = typeof body.status === 'string' && STATUSES.includes(body.status) ? body.status : 'running';
   const now = new Date().toISOString();
   const patch: Record<string, unknown> = { status, heartbeat_at: now, message: typeof body.message === 'string' ? body.message.slice(0, 300) : '' };
+  // What the extension saw when it couldn't switch Total Wine to the list's store, for a later look.
+  if (typeof body.debug === 'string' && body.debug) patch.debug = body.debug.slice(0, 1000);
   for (const [k, col] of [['nextPage', 'next_page'], ['totalPages', 'total_pages'], ['saved', 'saved'], ['inStock', 'in_stock']] as const) {
     const v = int(body[k]);
     if (v !== null) patch[col] = v;
