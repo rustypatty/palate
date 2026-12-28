@@ -42,15 +42,30 @@ async function pickTotalWineStore(id) {
   log.push('choice found');
   const label = choice.closest('label') || (choice.id && document.querySelector(`label[for="${choice.id}"]`));
   (label || choice).click();
-  if (label && choice.click && !choice.checked) choice.click();
-  await sleep(600);
+  if (choice.click && 'checked' in choice && !choice.checked) choice.click();
+  log.push(`checked:${'checked' in choice ? choice.checked : '?'}`);
+  await sleep(800);
 
-  const scope = choice.closest('[role="dialog"], [aria-modal="true"], [class*="modal" i], [class*="flyout" i], [class*="drawer" i], [class*="popover" i]') || document;
-  const confirm = [...scope.querySelectorAll('button, a, [role="button"]')]
-    .filter(visible)
-    .find((b) => /make (this )?my store|set (as )?(my )?store|select (this )?store|shop (this )?store|choose (this )?store|use (this )?store|confirm|continue|save|update|apply|done/i.test(text(b)));
-  log.push(confirm ? `confirm:"${text(confirm).slice(0, 30)}"` : 'no confirm button');
-  if (confirm) confirm.click();
-  await sleep(1500);
+  // The confirm button: nearest the choice first (its store's row, then the picker), then anywhere.
+  const near = [];
+  for (let el = choice.parentElement, i = 0; el && i < 8; el = el.parentElement, i++) near.push(el);
+  near.push(document);
+  const WORDS = /make (this )?my store|set (as )?(my )?store|select (this )?store|shop (this )?store|shop here|choose (this )?store|use (this )?store|^\s*(select|choose|confirm|continue|save|update|apply|done|ok)\s*$/i;
+  const buttons = (root) => [...root.querySelectorAll('button, a, [role="button"], input[type="submit"], input[type="button"]')].filter(visible);
+  let confirm = null;
+  for (const root of near) {
+    confirm = buttons(root).find((b) => b !== choice && WORDS.test(text(b) || b.value || ''));
+    if (confirm) break;
+  }
+  if (confirm) {
+    log.push(`confirm:"${text(confirm).slice(0, 30)}"`);
+    confirm.click();
+  } else {
+    // Say what buttons the picker has, so the right one can be added.
+    const scope = near[Math.min(4, near.length - 1)];
+    const seen = buttons(scope).map((b) => text(b).slice(0, 24)).filter(Boolean).slice(0, 12);
+    log.push(`no confirm; buttons:${seen.join(' / ') || 'none'}`);
+  }
+  await sleep(2000);
   return { ok: true, log: log.join(' ') };
 }

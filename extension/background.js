@@ -226,8 +226,12 @@ async function switchStore(tabId, storeId, url) {
         sameSite: c.sameSite,
         expirationDate: c.session ? undefined : c.expirationDate,
       });
-      debug.push('cookie set');
+      debug.push(`cookie set (was ${decodeURIComponent(c.value).slice(0, 120)})`);
     } else debug.push(`cookie:${c ? c.value.slice(0, 60) : 'none'}`);
+    // Where else the store is kept: cookies that mention a store (names, and the value's start).
+    const all = (await chrome.cookies.getAll({})).filter((k) => k.domain.includes('totalwine'));
+    const storeish = all.filter((k) => /store/i.test(k.name) || /ispStore|storeId|store~/i.test(k.value));
+    debug.push(`store cookies:${storeish.map((k) => `${k.name}=${decodeURIComponent(k.value).slice(0, 80)}`).join(' ; ').slice(0, 300)}`);
   } catch (e) {
     debug.push(`cookie error:${e instanceof Error ? e.message : e}`);
   }
