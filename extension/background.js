@@ -5,11 +5,12 @@
 //   Monday 10am refresh, or one asked for from your phone), walks that list in a minimized window,
 //   and reports progress after each page, so an interrupted refresh carries on where it stopped.
 // Progress for the popup is kept in chrome.storage.session ("run").
-importScripts('read.js');
+importScripts('read.js', 'pick.js');
 
 const ENDPOINT = 'https://divnzezlhqksjjqmjcbl.supabase.co/functions/v1/tw-import';
 let stopAsked = false;
 let busy = false;
+let lastSwitchDebug = '';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // A pause like a person reading the page, then the next one.
@@ -83,14 +84,17 @@ async function walk({ tabId, base, page, key, onPage, store }) {
       result = await read(tabId);
     }
     if (!result || result.error || !result.payload) return { end: 'blocked', page };
-    // A refresh is for one store: never save another store's stock under its list. After a
-    // Total Wine check the page can come back at your own store: open the list's link once more.
+    // A refresh is for one store: never save another store's stock under its list. If the page
+    // is at another store (the store link no longer switches it), switch the store, once.
+    let debug = '';
     if (store && result.payload.store.id !== store && !retried) {
       retried = true;
-      if (!(await open(tabId, pageUrl(base, page)))) return { end: 'slow', page };
+      const s = await switchStore(tabId, store, pageUrl(base, page));
+      debug = s.debug;
+      lastSwitchDebug = s.debug;
       continue;
     }
-    if (store && result.payload.store.id !== store) return { end: 'store', page, found: result.payload.store.name };
+    if (store && result.payload.store.id !== store) return { end: 'store', page, found: result.payload.store.name, debug: debug || lastSwitchDebug };
     retried = false;
     const { ok, status, out } = await post('', key, result.payload);
     if (status === 401) return { end: 'key', page, message: out.error };
@@ -187,6 +191,60 @@ async function chosenStore() {
   return c?.value.match(/ispStore~(\d+)/)?.[1] ?? null;
 }
 
+const STORE_COOKIE = 'twm-userStoreInformation';
+
+/** Open `url` in the tab and say whether the page shows store `storeId` (and which it shows). */
+async function opensAt(tabId, url, storeId) {
+  if (!(await open(tabId, url))) return { ok: false, shown: 'slow' };
+  let shown = (await read(tabId))?.payload?.store;
+  if (!shown) {
+    await wait(4000);
+    shown = (await read(tabId))?.payload?.store;
+  }
+  return { ok: shown?.id === String(storeId), shown: shown ? `${shown.id} ${shown.name}` : 'nothing' };
+}
+
+/**
+ * Make Total Wine show store `storeId`, then open `url` there. First the saved store setting
+ * (the cookie Total Wine keeps your store in), then Total Wine's own store picker, the way you
+ * would pick it. Returns ok and, for a failed switch, a few words on what was seen.
+ */
+async function switchStore(tabId, storeId, url) {
+  const id = String(storeId);
+  const debug = [];
+  try {
+    const c = await chrome.cookies.get({ url: SITE, name: STORE_COOKIE });
+    if (c && /ispStore~\d+/.test(c.value)) {
+      await chrome.cookies.set({
+        url: SITE,
+        name: c.name,
+        value: c.value.replace(/ispStore~\d+/, `ispStore~${id}`),
+        domain: c.hostOnly ? undefined : c.domain,
+        path: c.path,
+        secure: c.secure,
+        httpOnly: c.httpOnly,
+        sameSite: c.sameSite,
+        expirationDate: c.session ? undefined : c.expirationDate,
+      });
+      debug.push('cookie set');
+    } else debug.push(`cookie:${c ? c.value.slice(0, 60) : 'none'}`);
+  } catch (e) {
+    debug.push(`cookie error:${e instanceof Error ? e.message : e}`);
+  }
+  let r = await opensAt(tabId, url, id);
+  debug.push(`after cookie:${r.shown}`);
+  if (r.ok) return { ok: true, debug: debug.join(' | ') };
+
+  const [{ result } = {}] = await chrome.scripting
+    .executeScript({ target: { tabId }, world: 'MAIN', func: pickTotalWineStore, args: [id] })
+    .catch((e) => [{ result: { ok: false, log: `picker script:${e instanceof Error ? e.message : e}` } }]);
+  debug.push(`picker:${result?.log ?? 'no answer'}`);
+  await wait(2500);
+  r = await opensAt(tabId, url, id);
+  debug.push(`after picker:${r.shown}`);
+  return { ok: r.ok, debug: debug.join(' | ').slice(0, 900) };
+}
+
 /** Before a refresh for another store: remember yours, to put it back after. */
 async function noteHomeStore(storeId) {
   const { homeStore } = await chrome.storage.local.get('homeStore');
@@ -205,9 +263,10 @@ async function restoreStore(tabId, listUrl) {
         win = await chrome.windows.create({ url: 'about:blank', state: 'minimized', focused: false });
         tabId = win.tabs[0].id;
       }
-      await open(tabId, atStore(listUrl || `${SITE}wine/c/c0020`, homeStore.id));
-      const shown = (await read(tabId))?.payload?.store?.id;
-      if (shown === homeStore.id) await chrome.storage.local.remove('homeStore');
+      const back = atStore(listUrl || `${SITE}wine/c/c0020`, homeStore.id);
+      let ok = (await opensAt(tabId, back, homeStore.id)).ok;
+      if (!ok) ok = (await switchStore(tabId, homeStore.id, back)).ok;
+      if (ok) await chrome.storage.local.remove('homeStore');
       else
         chrome.notifications.create('palate-store', {
           type: 'basic',
@@ -225,6 +284,7 @@ async function restoreStore(tabId, listUrl) {
 
 async function runJob(job, key, resume) {
   stopAsked = false;
+  lastSwitchDebug = '';
   let gone = false;
   busy = true;
   let saved = job.saved || 0;
@@ -282,7 +342,7 @@ async function runJob(job, key, resume) {
     }
     if (r.end === 'store') {
       const message = `Total Wine showed ${r.found} instead of ${job.storeName || `store ${job.storeId}`}, so this list wasn't refreshed. Tap Refresh stock to try again.`;
-      await report(key, { jobId: job.id, status: 'failed', nextPage: r.page, message });
+      await report(key, { jobId: job.id, status: 'failed', nextPage: r.page, message, debug: r.debug });
       await restoreStore(tabId, job.url);
       return progress({ running: false, error: message });
     }
