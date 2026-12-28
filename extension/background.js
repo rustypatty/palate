@@ -226,7 +226,7 @@ async function switchStore(tabId, storeId, url) {
         sameSite: c.sameSite,
         expirationDate: c.session ? undefined : c.expirationDate,
       });
-      debug.push(`cookie set (was ${decodeURIComponent(c.value).slice(0, 120)})`);
+      debug.push('cookie set');
     } else debug.push(`cookie:${c ? c.value.slice(0, 60) : 'none'}`);
     // Where else the store is kept: cookies that mention a store (names, and the value's start).
     const all = (await chrome.cookies.getAll({})).filter((k) => k.domain.includes('totalwine'));
@@ -246,6 +246,18 @@ async function switchStore(tabId, storeId, url) {
   await wait(2500);
   r = await opensAt(tabId, url, id);
   debug.push(`after picker:${r.shown}`);
+  if (r.ok || !result?.info) return { ok: r.ok, debug: debug.join(' | ').slice(0, 900) };
+
+  // Third way: the store's own page, and its button that makes it your store.
+  if (await open(tabId, result.info)) {
+    const [{ result: made } = {}] = await chrome.scripting
+      .executeScript({ target: { tabId }, world: 'MAIN', func: makeTotalWineStoreMine })
+      .catch((e) => [{ result: { ok: false, log: `store page script:${e instanceof Error ? e.message : e}` } }]);
+    debug.push(`store page:${made?.log ?? 'no answer'}`);
+    await wait(2500);
+  } else debug.push('store page: slow');
+  r = await opensAt(tabId, url, id);
+  debug.push(`after store page:${r.shown}`);
   return { ok: r.ok, debug: debug.join(' | ').slice(0, 900) };
 }
 

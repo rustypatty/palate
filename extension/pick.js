@@ -66,6 +66,41 @@ async function pickTotalWineStore(id) {
     const seen = buttons(scope).map((b) => text(b).slice(0, 24)).filter(Boolean).slice(0, 12);
     log.push(`no confirm; buttons:${seen.join(' / ') || 'none'}`);
   }
+  // The store's own page (its "View Store Info" link), which has a button to make it your store.
+  let info = '';
+  for (const root of near) {
+    const a = [...root.querySelectorAll('a[href]')].find((x) => /store.?info|\/store\//i.test(x.getAttribute('href') || '') || /view store info|store details/i.test(text(x)));
+    if (a) {
+      info = a.href;
+      break;
+    }
+  }
+  if (info) log.push(`info:${info.replace(location.origin, '').slice(0, 80)}`);
   await sleep(2000);
-  return { ok: true, log: log.join(' ') };
+  return { ok: true, log: log.join(' '), info };
+}
+
+/**
+ * Runs on a store's own Total Wine page: clicks its button that makes it your store.
+ * Returns what it did, in a few words.
+ */
+// eslint-disable-next-line no-unused-vars
+async function makeTotalWineStoreMine() {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const visible = (el) => Boolean(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+  const text = (el) => `${el.getAttribute('aria-label') || ''} ${el.textContent || el.value || ''}`.replace(/\s+/g, ' ').trim();
+  const WORDS = /my store|set (as )?(my )?store|shop (this|here|at this) ?store|shop here|select (this )?store|choose (this )?store|use (this )?store|pick ?up here/i;
+  let btn = null;
+  for (let i = 0; i < 20 && !btn; i++) {
+    btn = [...document.querySelectorAll('button, a, [role="button"], input[type="submit"], input[type="button"]')].filter(visible).find((b) => WORDS.test(text(b)) && !/^\s*(change|find)/i.test(text(b)));
+    if (!btn) await sleep(300);
+  }
+  if (!btn) {
+    const seen = [...document.querySelectorAll('button, [role="button"]')].filter(visible).map((b) => text(b).slice(0, 24)).filter(Boolean).slice(0, 12);
+    return { ok: false, log: `no make-my-store button; buttons:${seen.join(' / ') || 'none'}` };
+  }
+  const label = text(btn).slice(0, 30);
+  btn.click();
+  await sleep(2500);
+  return { ok: true, log: `clicked:"${label}"` };
 }
