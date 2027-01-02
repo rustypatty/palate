@@ -1,6 +1,7 @@
 import { Globe, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isCameraPhoto, photoFromUrl, shownPhoto } from '../lib/image';
+import type { DrawnWine } from '../lib/drawnBottle';
 import type { Photo } from '../types';
 import { BottleImage } from './BottleImage';
 import { ImageSearchSheet, type ExpectedWine } from './ImageSearchSheet';
@@ -13,7 +14,10 @@ export function PhotoPicker({
   expected,
   autoSearch = false,
   openSearch = 0,
+  wine,
 }: {
+  /** The wine being edited: drawn when there's no photo; an approved photo always shows. */
+  wine?: DrawnWine & { photoLocked?: boolean };
   autoSearch?: boolean;
   /** Change this to open the web search (e.g. when the label check found no photo). */
   openSearch?: number;
@@ -28,12 +32,12 @@ export function PhotoPicker({
   }, [openSearch]);
 
   const query = [expected.producer, expected.name, typeof expected.vintage === 'number' ? expected.vintage : ''].filter(Boolean).join(' ');
-  const web = shownPhoto(photo);
+  const web = shownPhoto(photo, wine?.photoLocked);
 
   return (
     <div className="photo-picker">
       <div className="tile">
-        <BottleImage photo={photo} alt="Bottle photo" eager />
+        <BottleImage photo={photo} wine={wine} alt="Bottle photo" eager />
       </div>
       <div className="actions">
         <button type="button" className="btn btn-tone" onClick={() => setSearching(true)}>
@@ -44,7 +48,7 @@ export function PhotoPicker({
             <Trash2 size={16} /> Remove photo
           </button>
         )}
-        {isCameraPhoto(photo) ? (
+        {!web && isCameraPhoto(photo) ? (
           <span className="photo-source">Your own photos aren’t used — pick this bottle from the web.</span>
         ) : (
           web?.source && (

@@ -551,7 +551,7 @@ function DropPick({ drop }: { drop: Drop }) {
     <div className="pick-card lift drop-pick">
       <Link to={`/wine/${wine.id}`} className="tile" aria-label={`Open ${name}`}>
         <span className="drop-tag">Price drop</span>
-        <BottleImage photo={wine.photo} alt="" />
+        <BottleImage wine={wine} photo={wine.photo} alt="" />
       </Link>
       <div className="pc-body">
         <div className="pc-producer">{wine.name && wine.producer ? wine.producer : ' '}</div>

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { usePhotoUrl } from '../hooks';
 import { shownPhoto } from '../lib/image';
+import type { DrawnWine } from '../lib/drawnBottle';
 import type { Photo } from '../types';
+import { DrawnBottle } from './DrawnBottle';
 import { useTrimmedPhoto } from './useTrimmedPhoto';
 
 export { BottlePlaceholder, BottleSilhouette } from './BottleSilhouette';
@@ -15,16 +17,37 @@ export function BottleGlyph({ size = 13 }: { size?: number }) {
   );
 }
 
+/** The wine, drawn, when there's no photo; the plain silhouette when the wine isn't known. */
+function Fallback({ wine }: { wine?: DrawnWine }) {
+  if (!wine) return <BottlePlaceholder />;
+  return (
+    <div className="bottle-placeholder drawn" aria-hidden="true">
+      <DrawnBottle wine={wine} />
+    </div>
+  );
+}
+
 /** A full bottle, letterboxed inside its tile (never cropped). */
-export function BottleImage({ photo: given, alt, eager = false }: { photo: Photo | null | undefined; alt: string; eager?: boolean }) {
-  // Camera photos never show: the silhouette stands in until a web photo is found.
-  const photo = shownPhoto(given);
+export function BottleImage({
+  photo: given,
+  alt,
+  eager = false,
+  wine,
+}: {
+  photo: Photo | null | undefined;
+  alt: string;
+  eager?: boolean;
+  /** The wine this is: drawn when there's no photo, and its approved photo is always shown. */
+  wine?: DrawnWine & { photoLocked?: boolean };
+}) {
+  // Camera photos don't show unless you approved them: the drawn bottle stands in.
+  const photo = shownPhoto(given, wine?.photoLocked);
   const original = usePhotoUrl(photo);
   const url = useTrimmedPhoto(original, eager);
   const [failed, setFailed] = useState<string | null>(null);
-  if (!photo) return <BottlePlaceholder />;
+  if (!photo) return <Fallback wine={wine} />;
   if (!url) return null; // on-device photo still loading, or being trimmed
-  if (failed === url) return <BottlePlaceholder />;
+  if (failed === url) return <Fallback wine={wine} />;
   return (
     <img
       className="bottle"

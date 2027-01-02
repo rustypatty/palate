@@ -23,4 +23,10 @@ describe('camera photos are never shown', () => {
     expect(shownPhoto(snap)).toBeNull();
     expect(shownPhoto(old)).toBeNull();
   });
+
+  it('shows any photo you approved', () => {
+    expect(shownPhoto(snap, true)).toBe(snap);
+    expect(shownPhoto(old, true)).toBe(old);
+    expect(shownPhoto(null, true)).toBeNull();
+  });
 });
