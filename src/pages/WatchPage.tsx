@@ -21,7 +21,7 @@ export function DropCard({ drop }: { drop: Drop }) {
   return (
     <article className="drop-card lift">
       <Link to={`/wine/${wine.id}`} className="drop-tile" aria-label={`Open ${nameOf(wine)}`}>
-        <BottleImage photo={wine.photo} alt="" />
+        <BottleImage wine={wine} photo={wine.photo} alt="" />
       </Link>
       <div className="drop-body">
         {wine.producer && wine.name && <div className="pc-producer">{wine.producer}</div>}
@@ -115,7 +115,7 @@ export function WatchPage() {
               return (
                 <div key={w.id} className="watch-row">
                   <Link to={`/wine/${w.id}`} className="watch-bottle" aria-label={`Open ${nameOf(w)}`}>
-                    <BottleImage photo={w.photo} alt="" />
+                    <BottleImage wine={w} photo={w.photo} alt="" />
                   </Link>
                   <div className="watch-text">
                     {w.producer && w.name && <div className="pc-producer">{w.producer}</div>}

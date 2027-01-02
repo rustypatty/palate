@@ -42,7 +42,7 @@ function WantCard({ wine, onRemove }: { wine: Wine; onRemove: () => void }) {
         className="tile"
         aria-label={`Open ${name}`}
       >
-        <BottleImage photo={wine.photo} alt="" />
+        <BottleImage wine={wine} photo={wine.photo} alt="" />
       </Link>
       <div className="wc-body">
         {wine.name && wine.producer && (

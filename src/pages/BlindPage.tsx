@@ -266,7 +266,7 @@ function Reveal({ wineId, at, onAgain }: { wineId: string; at: number; onAgain: 
         <h1 className="headline">{[wine.name || wine.producer, wine.vintage ?? ''].filter(Boolean).join(' ')}</h1>
       </header>
       <div className="blind-reveal-bottle">
-        <BottleImage photo={wine.photo} alt={`Bottle of ${fullName(wine)}`} eager />
+        <BottleImage wine={wine} photo={wine.photo} alt={`Bottle of ${fullName(wine)}`} eager />
       </div>
 
       <div className="blind-score">

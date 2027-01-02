@@ -8641,3 +8641,53 @@ body:has(.ins-page) {
 @media (prefers-reduced-motion: reduce) {
   .voice-layer, .voice-moon, .voice-glow, .voice-glow.beat { animation: none !important; }
 }
+
+/* No photo: the wine drawn in its region's bottle, with a simple label. */
+.bottle-placeholder.drawn svg {
+  height: 88%;
+  opacity: 1;
+  filter: drop-shadow(8px 10px 14px rgba(70, 35, 20, 0.22));
+}
+.drawn-label {
+  fill: #f6efe4;
+}
+.drawn-over {
+  font-family: var(--font);
+  font-weight: 600;
+  letter-spacing: 0.35px;
+  fill: #5a4c42;
+}
+.drawn-title {
+  font-family: var(--font-display);
+  fill: #231f1d;
+}
+.drawn-vintage {
+  font-family: var(--font-display);
+  fill: #5a4c42;
+}
+
+/* A photo found for you, waiting for your OK. */
+.hero-check {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+.hero-check-q {
+  font-size: 12px;
+  color: var(--ink-hero);
+  text-align: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(6px);
+}
+/* On the bottle page the drawn bottle stands as tall as a photo would. */
+.photo-bottle .bottle-placeholder.drawn svg {
+  height: 86%;
+}
+.hero-check-row {
+  display: flex;
+  gap: 8px;
+}

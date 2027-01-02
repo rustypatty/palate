@@ -147,7 +147,7 @@ export function WineFormPage() {
     if (!reading.is_wine_label) return;
     const found = readingToDraft(reading);
     // Your snap is only for reading the label; it's never kept as the bottle's photo.
-    const needPhoto = !shownPhoto(draft.photo);
+    const needPhoto = !shownPhoto(draft.photo, draft.photoLocked);
     // Fill only what's still empty, so nothing you typed is overwritten.
     setDraft((d) => {
       if (!d) return d;
@@ -184,7 +184,10 @@ export function WineFormPage() {
         // Only replace values the label reading put there (or left empty), never your own edits.
         if (l.style !== 'unknown' && (d.style === null || d.style === filled?.style)) next.style = l.style;
         if (l.grapes.length && (d.grapes.length === 0 || d.grapes.join() === filled?.grapes.join())) next.grapes = l.grapes;
-        if (clean && !shownPhoto(d.photo)) next.photo = clean;
+        if (clean && !shownPhoto(d.photo, d.photoLocked)) {
+          next.photo = clean;
+          next.photoLocked = false; // found for you: yours to approve
+        }
         if (l.about && !d.about) next.about = l.about;
         if (l.region && !d.region.trim()) next.region = l.region;
         if (l.country && !d.country.trim()) next.country = l.country;
@@ -309,7 +312,7 @@ export function WineFormPage() {
           setPhotoChoices([]);
           setLookupNote(`Getting the photo from ${c.siteName}…`);
           const p = await photoFromUrl(c.url, { name: c.siteName, pageUrl: c.pageUrl, title: c.title });
-          set({ photo: p });
+          set({ photo: p, photoLocked: true });
           setLookupNote(null);
           toast(`Using the photo from ${c.siteName}`);
         }}
@@ -319,7 +322,9 @@ export function WineFormPage() {
         autoSearch={findPhoto}
         openSearch={photoSearch}
         photo={draft.photo}
-        onChange={(photo) => set({ photo })}
+        wine={draft}
+        // A photo you picked, or removing one, is your decision: the finder leaves it alone.
+        onChange={(photo) => set({ photo, photoLocked: true })}
         expected={{ producer: draft.producer, name: draft.name, vintage: draft.vintage }}
       />
 

@@ -57,7 +57,7 @@ const shortProducer = (w: Wine) => (w.producer || w.name).replace(/\s*\(.*?\)\s*
 /** The golden-hour welcome: how many bottles you'd pour again, and the latest of them standing in the light. */
 function Hero({ wines }: { wines: Wine[] }) {
   const loved = useMemo(() => wines.filter((w) => isLoved(w.rating)).sort((a, b) => b.updatedAt - a.updatedAt), [wines]);
-  const withPhoto = loved.filter((w) => shownPhoto(w.photo));
+  const withPhoto = loved.filter((w) => shownPhoto(w.photo, w.photoLocked));
   const owned = wines.reduce((n, w) => n + w.owned, 0);
   const latest = withPhoto[0] ?? loved[0];
   const row = withPhoto.slice(0, 4);
@@ -142,11 +142,11 @@ function Hero({ wines }: { wines: Wine[] }) {
         >
           {leaving?.photo && (
             <div className="hero-bottle leaving" aria-hidden="true">
-              <BottleImage photo={leaving.photo} alt="" eager />
+              <BottleImage wine={leaving} photo={leaving.photo} alt="" eager />
             </div>
           )}
           <Link key={shown.id} to={`/wine/${shown.id}`} className="hero-bottle entering lift" aria-label={`Open ${shortProducer(shown)}`}>
-            <BottleImage photo={shown.photo} alt="" eager />
+            <BottleImage wine={shown} photo={shown.photo} alt="" eager />
           </Link>
           {slides.length > 1 && (
             <div className="hero-dots" role="group" aria-label="Loved bottles">
@@ -197,7 +197,7 @@ function HeroBottles({ wines }: { wines: Wine[] }) {
 }
 
 function HeroBottle({ wine, height, onRatio }: { wine: Wine; height: number; onRatio: (id: string, r: number) => void }) {
-  const url = usePhotoUrl(shownPhoto(wine.photo));
+  const url = usePhotoUrl(shownPhoto(wine.photo, wine.photoLocked));
   const box = useBottleBox(url);
   const ratio = box ? ((box.right - box.left) / (box.bottom - box.top)) * box.aspect : 0.3;
   useEffect(() => {

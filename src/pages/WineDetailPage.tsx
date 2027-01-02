@@ -1,4 +1,4 @@
-import { BookmarkX, ChevronLeft, Globe, Pencil, ShoppingBag } from 'lucide-react';
+import { BookmarkX, Check, ChevronLeft, Globe, Pencil, ShoppingBag, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MoreLikeThis, SuggestionNote } from '../components/MoreLikeThis';
@@ -66,13 +66,16 @@ export function WineDetailPage() {
   // Don't cut a quotation in half.
   const quote = (candidate.match(/["“”]/g)?.length ?? 0) % 2 ? '' : candidate.replace(/^["“](.*)["”]$/, '$1');
   const body = quote ? notes.slice(notes.indexOf(candidate) + candidate.length).trim() : notes;
-  const credit = shownPhoto(wine.photo)?.source ?? null;
+  const shown = shownPhoto(wine.photo, wine.photoLocked);
+  const credit = shown?.source ?? null;
+  // A photo found for you waits for your OK; once you've decided, nothing changes it.
+  const checking = Boolean(shown) && !wine.photoLocked;
 
   return (
     <div className="detail">
       <div className="photo-stage">
         <div className="photo-bottle lift">
-          <BottleImage photo={wine.photo} alt={`Bottle of ${fullName(wine)}`} eager />
+          <BottleImage wine={wine} photo={wine.photo} alt={`Bottle of ${fullName(wine)}`} eager />
         </div>
         <div className="hero-actions">
           <button type="button" className="icon-btn frost" onClick={back} aria-label="Back">
@@ -82,12 +85,12 @@ export function WineDetailPage() {
             <Pencil size={18} strokeWidth={1.7} />
           </Link>
         </div>
-        {!shownPhoto(wine.photo) && findingPhoto && (
+        {!shown && findingPhoto && (
           <span className="btn btn-white btn-sm hero-cta" role="status">
             <Globe size={16} /> Finding a photo…
           </span>
         )}
-        {!shownPhoto(wine.photo) && !findingPhoto && (
+        {!shown && !findingPhoto && (
           hasApiKey() ? (
             <button
               type="button"
@@ -105,7 +108,35 @@ export function WineDetailPage() {
             </Link>
           )
         )}
+        {checking && (
+          <div className="hero-cta hero-check">
+            <span className="hero-check-q">{credit ? `Photo from ${credit.name}. ` : ''}Is this your bottle?</span>
+            <div className="hero-check-row">
+              <button
+                type="button"
+                className="btn btn-white btn-sm"
+                onClick={() => {
+                  void updateWine(wine.id, { photoLocked: true });
+                  toast('Photo kept. Palate won’t change it.');
+                }}
+              >
+                <Check size={16} /> Right bottle
+              </button>
+              <button
+                type="button"
+                className="btn btn-white btn-sm"
+                onClick={() => {
+                  void updateWine(wine.id, { photo: null, photoLocked: true });
+                  toast('Photo removed. Showing the drawn bottle.');
+                }}
+              >
+                <X size={16} /> Wrong photo
+              </button>
+            </div>
+          </div>
+        )}
         {credit &&
+          !checking &&
           (credit.pageUrl ? (
             <a className="hero-credit" href={credit.pageUrl} target="_blank" rel="noreferrer">
               Photo · {credit.name}

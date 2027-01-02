@@ -123,7 +123,7 @@ export function MiniWineCard({ wine, note, tag }: { wine: Wine; note?: string; t
   return (
     <Link to={`/wine/${wine.id}`} className="mini-card lift">
       <div className="tile shelf-stage">
-        <BottleImage photo={wine.photo} alt="" />
+        <BottleImage wine={wine} photo={wine.photo} alt="" />
         {tag && <span className="mini-tag">{tag}</span>}
       </div>
       {/* The producer too: a cuvée alone ("Barolo", "Clásico") doesn't say which wine it is. */}

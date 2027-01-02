@@ -10,7 +10,7 @@ export function WineCard({ wine, eager }: { wine: Wine; eager?: boolean }) {
   return (
     <Link to={`/wine/${wine.id}`} className="card" aria-label={fullName(wine) || 'Untitled wine'}>
       <div className="tile">
-        <BottleImage photo={wine.photo} alt="" eager={eager} />
+        <BottleImage wine={wine} photo={wine.photo} alt="" eager={eager} />
         {wine.rating && <RatingBadge rating={wine.rating} />}
         {wine.owned > 0 && <span className="owned-badge">{wine.owned} in cellar</span>}
       </div>
@@ -28,7 +28,7 @@ export function WineRow({ wine }: { wine: Wine }) {
   return (
     <Link to={`/wine/${wine.id}`} className="row-card lift">
       <div className="tile">
-        <BottleImage photo={wine.photo} alt="" />
+        <BottleImage wine={wine} photo={wine.photo} alt="" />
       </div>
       <div className="body">
         <div className="t">{wine.name || wine.producer || 'Untitled wine'}</div>

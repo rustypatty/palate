@@ -311,7 +311,7 @@ export function InStorePage() {
       onRead={(reading, photo) => {
         // Already in your collection with a photo: reuse it, and don't look for another.
         const known = reading.is_wine_label
-          ? advise(wines ?? [], { query: readingToQuery(reading), style: null, price: null }, formatPrice).exact.map((w) => shownPhoto(w.photo)).find((x): x is Photo => Boolean(x))
+          ? advise(wines ?? [], { query: readingToQuery(reading), style: null, price: null }, formatPrice).exact.map((w) => shownPhoto(w.photo, w.photoLocked)).find((x): x is Photo => Boolean(x))
           : undefined;
         setLabel({ reading, photo, known, lookup: 'pending', coach: reading.is_wine_label ? { status: 'pending' } : undefined });
         if (!reading.is_wine_label) return;
@@ -650,7 +650,7 @@ export function InStorePage() {
                   {safeBets.map((w) => (
                     <Link key={w.id} to={`/wine/${w.id}`} className="safe-row lift">
                       <div className="tile shelf-stage">
-                        <BottleImage photo={w.photo} alt="" />
+                        <BottleImage wine={w} photo={w.photo} alt="" />
                       </div>
                       <div className="body">
                         <div className="t">{w.name || w.producer || 'Untitled wine'}</div>

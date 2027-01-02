@@ -122,6 +122,11 @@ export interface Wine {
   tastedOn: string | null;
   barcode: string;
   photo: Photo | null;
+  /**
+   * You've settled this wine's picture: the photo shown is the one you approved (or picked),
+   * or, with no photo, the drawn bottle you chose. The photo finder never changes it.
+   */
+  photoLocked?: boolean;
   /** Alcohol by volume (%), as read from the label. */
   abv?: number | null;
   /** Published tasting notes (winery/shop), summarised — kept apart from the user's own notes. */

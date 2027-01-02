@@ -54,9 +54,10 @@ export function isCameraPhoto(photo: Photo | null | undefined): boolean {
   return photo.source?.name === 'Your photo' || (photo.kind === 'local' && !photo.source);
 }
 
-/** The photo to show: web photos only. */
-export function shownPhoto(photo: Photo | null | undefined): Photo | null {
-  return photo && !isCameraPhoto(photo) ? photo : null;
+/** The photo to show: web photos only, or any photo you approved (`locked`). */
+export function shownPhoto(photo: Photo | null | undefined, locked = false): Photo | null {
+  if (!photo) return null;
+  return locked || !isCameraPhoto(photo) ? photo : null;
 }
 
 export async function photoFromFile(file: Blob, source?: PhotoSource): Promise<Photo> {

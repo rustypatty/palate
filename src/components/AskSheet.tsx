@@ -38,7 +38,7 @@ function WineRow({ wine }: { wine: Wine }) {
   return (
     <Link to={`/wine/${wine.id}`} className="ask-wine">
       <span className="tile ask-wine-stage">
-        <BottleImage photo={wine.photo} alt="" />
+        <BottleImage wine={wine} photo={wine.photo} alt="" />
       </span>
       <span className="ask-wine-text">
         {wine.producer && wine.name && <span className="ask-wine-producer">{wine.producer}</span>}

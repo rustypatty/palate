@@ -56,8 +56,9 @@ function signature(w: Wine): string {
   return [w.producer, w.name, w.vintage ?? '', w.region].map((s) => String(s).trim().toLowerCase()).join('|');
 }
 
-/** Showing the silhouette, with enough of a name to search for. */
+/** Showing the drawn bottle, not settled by you, with enough of a name to search for. */
 export function needsPhoto(w: Wine): boolean {
+  if (w.photoLocked) return false;
   return (!shownPhoto(w.photo) || gone.has(w.id)) && Boolean(w.producer.trim() || w.name.trim());
 }
 
@@ -183,8 +184,9 @@ export async function findPhotoFor(wine: Wine, signal?: AbortSignal): Promise<bo
     saveTry(wine.id, signature(wine));
     // Only if it still needs one (you may have changed it meanwhile).
     const now = await db.wines.get(wine.id);
-    if (!now || (shownPhoto(now.photo) && !gone.has(wine.id))) return false;
-    await updateWine(wine.id, { photo });
+    if (!now || (shownPhoto(now.photo, now.photoLocked) && !gone.has(wine.id))) return false;
+    // A photo found for you is yours to approve, even if you'd chosen the drawn bottle before asking.
+    await updateWine(wine.id, { photo, photoLocked: false });
     gone.delete(wine.id);
     return true;
   } catch {

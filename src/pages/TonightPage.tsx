@@ -136,7 +136,7 @@ export function TonightPage() {
             <Link to={`/wine/${shown.id}`} className="tonight-stage" aria-label={`Open ${fullName(shown)}`}>
               <span className="eyebrow tonight-stage-label">{openedWine ? 'Opened' : 'Open this one'}</span>
               <span className="tonight-bottle">
-                <BottleImage photo={shown.photo} alt={`Bottle of ${fullName(shown)}`} eager />
+                <BottleImage wine={shown} photo={shown.photo} alt={`Bottle of ${fullName(shown)}`} eager />
               </span>
             </Link>
 

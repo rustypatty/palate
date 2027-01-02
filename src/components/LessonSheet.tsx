@@ -204,7 +204,7 @@ export function LessonSheet({ wine, lesson, links, onClose }: { wine: Wine; less
                         }}
                       >
                         <span className="compare-photo">
-                          <BottleImage photo={w.photo} alt="" />
+                          <BottleImage wine={w} photo={w.photo} alt="" />
                         </span>
                         <span className="compare-name">{w.name || w.producer}</span>
                         <span className="compare-why">{why}</span>

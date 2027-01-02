@@ -11,6 +11,9 @@ describe('photo finder', () => {
     expect(needsPhoto(wine({ producer: 'Lafarge', photo: { kind: 'local', blobId: 'b', source: { name: 'Your photo' } } }))).toBe(true);
     expect(needsPhoto(wine({ producer: 'Lafarge', photo: { kind: 'remote', url: 'https://x/y.jpg', source: { name: 'shop.com' } } }))).toBe(false);
     expect(needsPhoto(wine({}))).toBe(false); // nothing to search for
+    // You settled it: a photo you approved, or the drawn bottle you chose instead.
+    expect(needsPhoto(wine({ producer: 'Lafarge', photoLocked: true }))).toBe(false);
+    expect(needsPhoto(wine({ producer: 'Lafarge', photoLocked: true, photo: { kind: 'local', blobId: 'b', source: { name: 'Your photo' } } }))).toBe(false);
   });
 
   it('tries each wine once, again if its name changes or after two weeks', () => {
